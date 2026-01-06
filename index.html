@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Competitive Battle Plan | Shop Profit Engine</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #ffffff;
+      color: #1e293b;
+      line-height: 1.5;
+    }
+    
+    :root {
+      --navy: #1a1f2e;
+      --blue: #3b82f6;
+      --orange: #f97316;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --light-gray: #f8fafc;
+      --border: #e2e8f0;
+      --text-dark: #1e293b;
+      --text-muted: #64748b;
+    }
+    
+    /* Utility */
+    .hidden { display: none !important; }
+    
+    /* Loading Spinner */
+    .loading-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--light-gray);
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--orange);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .loading-text {
+      margin-top: 16px;
+      color: var(--text-muted);
+    }
+    
+    /* Admin Styles */
+    .admin-container {
+      min-height: 100vh;
+      background-color: var(--light-gray);
+      padding: 24px;
+    }
+    .admin-inner {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .admin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .admin-badge {
+      background-color: var(--blue);
+      color: white;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .admin-title {
+      margin: 12px 0 4px;
+      font-size: 24px;
+      color: var(--navy);
+    }
+    .admin-subtitle {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+    .logo-small {
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 14px;
+    }
+    .logo-small span {
+      color: var(--orange);
+    }
+    
+    .card {
+      background-color: white;
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      margin: 0 0 16px;
+      font-size: 16px;
+      color: var(--navy);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 500px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--orange);
+    }
+    
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 32px;
+      text-align: center;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--orange);
+      background-color: rgba(249, 115, 22, 0.05);
+    }
+    .dropzone-icon { font-size: 32px; margin-bottom: 8px; }
+    .dropzone-text { color: var(--text-muted); margin-bottom: 12px; }
+    .file-input { display: none; }
+    .file-label {
+      background-color: var(--light-gray);
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      display: inline-block;
+    }
+    .file-label:hover { background-color: var(--border); }
+    
+    .csv-success {
+      background-color: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .csv-success-icon { color: var(--green); font-size: 20px; }
+    .csv-success-title { font-weight: 600; color: var(--navy); }
+    .csv-success-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+    .csv-change {
+      margin-left: auto;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .csv-change:hover { color: var(--navy); }
+    
+    .btn-primary {
+      width: 100%;
+      padding: 16px;
+      background-color: var(--orange);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background-color 0.2s;
+    }
+    .btn-primary:hover { background-color: #ea580c; }
+    .btn-primary:disabled {
+      background-color: var(--border);
+      cursor: not-allowed;
+    }
+    
+    .btn-secondary {
+      width: 100%;
+      padding: 14px;
+      background-color: white;
+      color: var(--navy);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      margin-top: 12px;
+    }
+    .btn-secondary:hover { border-color: var(--navy); }
+    
+    /* Success Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 1000;
+    }
+    .modal {
+      background: white;
+      border-radius: 12px;
+      padding: 32px;
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+    }
+    .modal-icon { font-size: 48px; margin-bottom: 16px; }
+    .modal-title { font-size: 24px; color: var(--navy); margin-bottom: 8px; }
+    .modal-text { color: var(--text-muted); margin-bottom: 24px; }
+    .modal-url-box {
+      background: var(--light-gray);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .modal-url {
+      flex: 1;
+      font-size: 13px;
+      color: var(--navy);
+      word-break: break-all;
+    }
+    .copy-btn {
+      background: var(--navy);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .copy-btn:hover { background: #2d3748; }
+    .modal-actions { display: flex; gap: 12px; }
+    .modal-actions button { flex: 1; }
+    
+    /* Report Styles */
+    .report-container {
+      min-height: 100vh;
+      background-color: white;
+    }
+    .report-header {
+      background-color: var(--navy);
+      color: white;
+      padding: 32px 24px;
+      text-align: center;
+    }
+    .report-logo {
+      font-size: 12px;
+      opacity: 0.7;
+      margin-bottom: 16px;
+    }
+    .report-tag {
+      font-size: 12px;
+      color: var(--orange);
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+    .report-title { font-size: 28px; margin-bottom: 4px; }
+    .report-location { opacity: 0.7; }
+    .report-inner {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    
+    .keywords-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    @media (max-width: 500px) {
+      .keywords-grid { grid-template-columns: 1fr; }
+    }
+    .keyword-card {
+      background-color: var(--light-gray);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+    }
+    .keyword-label { font-size: 11px; color: var(--text-muted); }
+    .keyword-term { font-weight: 600; color: var(--navy); margin: 4px 0; }
+    .rank-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .rank-good { background-color: rgba(34, 197, 94, 0.2); color: var(--green); }
+    .rank-bad { background-color: #fef2f2; color: var(--red); }
+    
+    .section-title {
+      font-size: 18px;
+      color: var(--navy);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .table-container { margin-bottom: 24px; }
+    .table-header { margin-bottom: 12px; }
+    .table-label {
+      color: var(--orange);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .table-keyword {
+      font-size: 18px;
+      color: var(--navy);
+      margin-top: 4px;
+    }
+    
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .comparison-table th, .comparison-table td {
+      padding: 12px;
+      text-align: center;
+    }
+    .comparison-table th { background-color: var(--light-gray); }
+    .comparison-table th:first-child, .comparison-table td:first-child { text-align: left; }
+    .comparison-table td:first-child { color: var(--text-muted); }
+    .comparison-table tbody tr { border-top: 1px solid var(--border); }
+    .you-column {
+      background-color: rgba(249, 115, 22, 0.08) !important;
+      border-left: 2px solid var(--orange);
+      border-right: 2px solid var(--orange);
+    }
+    .you-header { color: var(--orange); font-weight: 700; }
+    .you-rank { font-size: 16px; font-weight: 700; }
+    .comp-name {
+      font-size: 11px;
+      max-width: 80px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .status-icon { margin-left: 8px; font-weight: 700; }
+    .highlight-row { background-color: rgba(59, 130, 246, 0.05); }
+    .highlight-row td:first-child { color: var(--blue); font-weight: 600; }
+    
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-bottom: 32px;
+      font-size: 13px;
+    }
+    
+    .content-section {
+      background-color: var(--light-gray);
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+    .ranking-factors {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 500px) {
+      .ranking-factors { grid-template-columns: 1fr; }
+    }
+    .factor-card {
+      background-color: white;
+      border-radius: 6px;
+      padding: 12px;
+      text-align: center;
+      font-weight: 700;
+    }
+    .content-text {
+      font-size: 14px;
+      color: var(--text-dark);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+    .authority-alert {
+      background-color: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+      padding: 16px;
+    }
+    .authority-title { color: #dc2626; font-weight: 700; font-size: 14px; }
+    .authority-text { font-size: 13px; color: var(--text-muted); margin-top: 8px; }
+    
+    .domination-section {
+      border: 2px solid var(--orange);
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+    .domination-title {
+      font-size: 18px;
+      color: var(--navy);
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 500px) {
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+    .compare-card {
+      background-color: var(--light-gray);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .compare-card.elite {
+      background-color: rgba(249, 115, 22, 0.1);
+      border: 1px solid var(--orange);
+    }
+    .compare-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .compare-label.elite { color: var(--orange); font-weight: 600; }
+    .compare-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    .compare-value { font-weight: 600; }
+    .compare-value.bad { color: var(--red); }
+    .compare-value.good { color: var(--green); }
+    
+    .elite-breakdown {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 500px) {
+      .elite-breakdown { grid-template-columns: repeat(2, 1fr); }
+    }
+    .elite-item {
+      background-color: var(--light-gray);
+      border-radius: 6px;
+      padding: 12px;
+      text-align: center;
+    }
+    .elite-count { font-size: 20px; font-weight: 700; color: var(--orange); }
+    .elite-label { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+    
+    .strategy-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .strategy-content { padding: 16px; }
+    .priority-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+    .priority-high { background-color: #fef2f2; color: #dc2626; }
+    .priority-medium { background-color: #fef9c3; color: #ca8a04; }
+    .strategy-title { font-size: 16px; color: var(--navy); margin-bottom: 8px; }
+    .strategy-why { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
+    .strategy-actions { margin: 0; padding-left: 20px; font-size: 13px; }
+    .strategy-actions li { margin-bottom: 4px; }
+    .strategy-footer {
+      background-color: var(--light-gray);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .strategy-feature { font-size: 13px; color: var(--text-muted); }
+    .tier-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 4px;
+      color: white;
+    }
+    .tier-elite { background-color: var(--orange); }
+    .tier-growth { background-color: var(--blue); }
+    
+    .cta-section {
+      background-color: var(--navy);
+      border-radius: 8px;
+      padding: 32px;
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .cta-tag { font-size: 12px; color: var(--orange); }
+    .cta-title { font-size: 28px; color: white; margin: 4px 0; }
+    .cta-subtitle { font-size: 14px; color: rgba(255,255,255,0.6); margin-bottom: 16px; }
+    .cta-stats {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .cta-stat-value { font-size: 36px; font-weight: 700; color: white; }
+    .cta-stat-value span { font-size: 16px; opacity: 0.6; }
+    .cta-stat-value.green { color: var(--green); }
+    .cta-stat-value.orange { color: var(--orange); }
+    .cta-stat-label { font-size: 12px; color: rgba(255,255,255,0.5); }
+    .cta-button {
+      background-color: var(--orange);
+      color: white;
+      border: none;
+      padding: 16px 32px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .cta-button:hover { background-color: #ea580c; }
+    .cta-note { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 12px; }
+    
+    .tiers-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 32px;
+    }
+    @media (max-width: 500px) {
+      .tiers-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .tier-card {
+      padding: 16px;
+      text-align: center;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .tier-card.highlight {
+      border: 2px solid var(--orange);
+      background-color: rgba(249, 115, 22, 0.05);
+    }
+    .tier-name { font-size: 13px; font-weight: 600; color: var(--navy); }
+    .tier-price { font-size: 20px; font-weight: 700; color: var(--navy); margin-top: 4px; }
+    
+    .report-footer {
+      text-align: center;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .footer-text { font-size: 13px; color: var(--text-muted); }
+    .admin-link {
+      margin-top: 16px;
+      background: none;
+      border: none;
+      font-size: 12px;
+      color: var(--border);
+      cursor: pointer;
+    }
+    
+    /* Error State */
+    .error-container {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .error-icon { font-size: 48px; margin-bottom: 16px; }
+    .error-title { font-size: 24px; color: var(--navy); margin-bottom: 8px; }
+    .error-text { color: var(--text-muted); margin-bottom: 24px; }
+  </style>
+</head>
+<body>
+  <!-- LOADING STATE -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="spinner"></div>
+    <p class="loading-text">Loading Battle Plan...</p>
+  </div>
+
+  <!-- ERROR STATE -->
+  <div id="error-screen" class="error-container hidden">
+    <div class="error-icon">😕</div>
+    <h1 class="error-title">Report Not Found</h1>
+    <p class="error-text">This Battle Plan link may have expired or doesn't exist.</p>
+    <a href="https://shopprofitengine.com" class="btn-primary" style="width: auto; padding: 12px 24px; text-decoration: none;">
+      Visit Shop Profit Engine
+    </a>
+  </div>
+
+  <!-- ADMIN MODE -->
+  <div id="admin-mode" class="admin-container hidden">
+    <div class="admin-inner">
+      <div class="admin-header">
+        <div>
+          <span class="admin-badge">ADMIN</span>
+          <h1 class="admin-title">Battle Plan Generator</h1>
+          <p class="admin-subtitle">Generate report → Save → Share with prospect</p>
+        </div>
+        <div class="logo-small">Shop<span>Profit</span>Engine</div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Prospect Information</h2>
+        <div class="form-grid">
+          <div>
+            <label class="form-label">Shop Name *</label>
+            <input type="text" id="shopName" class="form-input" placeholder="Mike's Auto Care">
+          </div>
+          <div>
+            <label class="form-label">Owner Name</label>
+            <input type="text" id="ownerName" class="form-input" placeholder="Mike Johnson">
+          </div>
+          <div>
+            <label class="form-label">Email</label>
+            <input type="email" id="email" class="form-input" placeholder="mike@shop.com">
+          </div>
+          <div>
+            <label class="form-label">Phone</label>
+            <input type="tel" id="phone" class="form-input" placeholder="(555) 123-4567">
+          </div>
+          <div>
+            <label class="form-label">City *</label>
+            <input type="text" id="city" class="form-input" placeholder="Lake Jackson">
+          </div>
+          <div>
+            <label class="form-label">State *</label>
+            <input type="text" id="state" class="form-input" placeholder="TX">
+          </div>
+          <div>
+            <label class="form-label">Keyword 1 *</label>
+            <input type="text" id="keyword1" class="form-input" placeholder="brake repair lake jackson">
+          </div>
+          <div>
+            <label class="form-label">Keyword 2 *</label>
+            <input type="text" id="keyword2" class="form-input" placeholder="oil change lake jackson">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">BrightLocal CSV</h2>
+        <div id="dropzone" class="dropzone">
+          <div class="dropzone-icon">📊</div>
+          <p class="dropzone-text">Drag CSV here or click to select</p>
+          <input type="file" id="csvFile" class="file-input" accept=".csv">
+          <label for="csvFile" class="file-label">Select File</label>
+        </div>
+        <div id="csv-success" class="csv-success hidden">
+          <span class="csv-success-icon">✓</span>
+          <div>
+            <div class="csv-success-title">CSV Loaded</div>
+            <div id="client-name" class="csv-success-subtitle"></div>
+          </div>
+          <button class="csv-change" onclick="resetCSV()">Change</button>
+        </div>
+      </div>
+
+      <button id="generate-btn" class="btn-primary" disabled onclick="generateReport()">
+        Generate Battle Plan
+      </button>
+    </div>
+  </div>
+
+  <!-- SUCCESS MODAL -->
+  <div id="success-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-icon">✅</div>
+      <h2 class="modal-title">Battle Plan Saved!</h2>
+      <p class="modal-text">The report has been saved and sent to GHL. Share this link with your prospect:</p>
+      <div class="modal-url-box">
+        <span id="report-url" class="modal-url"></span>
+        <button class="copy-btn" onclick="copyUrl()">Copy</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal()">Create Another</button>
+        <button class="btn-primary" onclick="viewReport()">View Report</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORT VIEW -->
+  <div id="report-mode" class="report-container hidden">
+    <div class="report-header">
+      <div class="report-logo">SHOP PROFIT ENGINE</div>
+      <p class="report-tag">COMPETITIVE BATTLE PLAN</p>
+      <h1 id="report-shop-name" class="report-title"></h1>
+      <p id="report-location" class="report-location"></p>
+    </div>
+
+    <div class="report-inner">
+      <!-- Keywords Summary -->
+      <div class="keywords-grid">
+        <div class="keyword-card">
+          <span class="keyword-label">KEYWORD 1</span>
+          <p id="kw1-term" class="keyword-term"></p>
+          <span id="kw1-rank" class="rank-badge"></span>
+        </div>
+        <div class="keyword-card">
+          <span class="keyword-label">KEYWORD 2</span>
+          <p id="kw2-term" class="keyword-term"></p>
+          <span id="kw2-rank" class="rank-badge"></span>
+        </div>
+      </div>
+
+      <!-- Comparison Tables -->
+      <h2 class="section-title"><span>📍</span> Google Business Profile Comparison</h2>
+      <div id="table1-container" class="table-container"></div>
+      <div id="table2-container" class="table-container"></div>
+
+      <div class="legend">
+        <span><span style="color: var(--green); font-weight: 700;">✓</span> Winning</span>
+        <span><span style="color: var(--amber); font-weight: 700;">!</span> Close</span>
+        <span><span style="color: var(--red); font-weight: 700;">✗</span> Losing</span>
+      </div>
+
+      <!-- Why Content Matters -->
+      <div class="content-section">
+        <h2 class="section-title">📝 Why Content Drives Local Rankings</h2>
+        <div class="ranking-factors">
+          <div class="factor-card" style="color: var(--blue);">Relevance</div>
+          <div class="factor-card" style="color: var(--orange);">Proximity</div>
+          <div class="factor-card" style="color: var(--green);">Prominence</div>
+        </div>
+        <p class="content-text">
+          Google's ranking formula depends heavily on your website content. Shops with comprehensive, locally-relevant content consistently outrank competitors.
+        </p>
+        <div class="authority-alert">
+          <p class="authority-title">Your Website Authority: <span id="client-authority"></span></p>
+          <p style="font-size: 14px; color: var(--text-muted); display: inline;"> | Top Competitor: <span id="comp-authority"></span></p>
+          <p class="authority-text">
+            This <span id="authority-gap"></span>-point gap is typically caused by lack of content.
+          </p>
+        </div>
+      </div>
+
+      <!-- What Domination Looks Like -->
+      <div class="domination-section">
+        <h2 class="domination-title">What Content Domination Looks Like</h2>
+        <div class="compare-grid">
+          <div class="compare-card">
+            <p class="compare-label">YOUR CURRENT STATE</p>
+            <div class="compare-row">
+              <span style="color: var(--text-muted);">Website Authority</span>
+              <span id="current-authority" class="compare-value"></span>
+            </div>
+            <div class="compare-row">
+              <span style="color: var(--text-muted);">Strategic Content</span>
+              <span class="compare-value bad">Limited</span>
+            </div>
+            <div class="compare-row">
+              <span style="color: var(--text-muted);">GBP Posts/Month</span>
+              <span class="compare-value bad">0-2</span>
+            </div>
+          </div>
+          <div class="compare-card elite">
+            <p class="compare-label elite">WITH ELITE TIER</p>
+            <div class="compare-row">
+              <span style="color: var(--text-muted);">Content Pieces</span>
+              <span class="compare-value good">77+/year</span>
+            </div>
+            <div class="compare-row">
+              <span style="color: var(--text-muted);">Service Pages</span>
+              <span class="compare-value good">7</span>
+            </div>
+            <div class="compare-row">
+              <span style="color: var(--text-muted);">GBP Posts/Month</span>
+              <span class="compare-value good">12</span>
+            </div>
+          </div>
+        </div>
+        <div class="elite-breakdown">
+          <div class="elite-item"><div class="elite-count">7</div><div class="elite-label">Service Pages</div></div>
+          <div class="elite-item"><div class="elite-count">24</div><div class="elite-label">Blog Posts</div></div>
+          <div class="elite-item"><div class="elite-count">7</div><div class="elite-label">FAQ Pages</div></div>
+          <div class="elite-item"><div class="elite-count">8</div><div class="elite-label">Location Pages</div></div>
+          <div class="elite-item"><div class="elite-count">7</div><div class="elite-label">Articles</div></div>
+          <div class="elite-item"><div class="elite-count">144</div><div class="elite-label">GBP Posts/Yr</div></div>
+        </div>
+      </div>
+
+      <!-- Battle Plan -->
+      <h2 class="section-title">🎯 Your 90-Day Battle Plan</h2>
+      <div id="strategies-container"></div>
+
+      <!-- CTA -->
+      <div class="cta-section">
+        <p class="cta-tag">RECOMMENDED</p>
+        <h2 class="cta-title">Elite Tier</h2>
+        <p class="cta-subtitle">Founder's Rate</p>
+        <div class="cta-stats">
+          <div>
+            <p class="cta-stat-value">$747<span>/mo</span></p>
+            <p class="cta-stat-label">Investment</p>
+          </div>
+          <div>
+            <p class="cta-stat-value green">77+</p>
+            <p class="cta-stat-label">Content/Year</p>
+          </div>
+          <div>
+            <p id="roi-multiplier" class="cta-stat-value orange"></p>
+            <p class="cta-stat-label">ROI</p>
+          </div>
+        </div>
+        <button class="cta-button" onclick="window.open('https://shopprofitengine.com/schedule', '_blank')">
+          Schedule Your Strategy Call
+        </button>
+        <p class="cta-note">15 minutes • No obligation</p>
+      </div>
+
+      <!-- All Tiers -->
+      <div class="tiers-grid">
+        <div class="tier-card"><div class="tier-name">Starter</div><div class="tier-price">$79</div></div>
+        <div class="tier-card"><div class="tier-name">Growth</div><div class="tier-price">$247</div></div>
+        <div class="tier-card"><div class="tier-name">Professional</div><div class="tier-price">$447</div></div>
+        <div class="tier-card highlight"><div class="tier-name">Elite</div><div class="tier-price">$747</div></div>
+      </div>
+
+      <!-- Footer -->
+      <div class="report-footer">
+        <p class="footer-text">© 2025 Shop Profit Engine • Built by a shop owner, for shop owners</p>
+        <button class="admin-link" onclick="showAdmin()">Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // CONFIGURATION
+    // ============================================
+    const SUPABASE_URL = 'https://fahetemaigpenzuukffu.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZhaGV0ZW1haWdwZW56dXVrZmZ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc3MTMyMzAsImV4cCI6MjA4MzI4OTIzMH0.lI6pkvEsusVGWS7Q2pkGCKP8hnHd5_wcNc5U37c4S_I';
+    const GHL_WEBHOOK_URL = 'https://services.leadconnectorhq.com/hooks/FzfCzB622ADG0AlZg87x/webhook-trigger/130025f9-e6bb-490f-94e7-faf92fd563cf';
+    const BASE_URL = window.location.origin + window.location.pathname;
+    
+    // ============================================
+    // STATE
+    // ============================================
+    let parsedData = null;
+    let battlePlan = null;
+    let savedReportId = null;
+    
+    // ============================================
+    // DOM ELEMENTS
+    // ============================================
+    const loadingScreen = document.getElementById('loading-screen');
+    const errorScreen = document.getElementById('error-screen');
+    const adminMode = document.getElementById('admin-mode');
+    const reportMode = document.getElementById('report-mode');
+    const successModal = document.getElementById('success-modal');
+    const dropzone = document.getElementById('dropzone');
+    const csvFile = document.getElementById('csvFile');
+    const csvSuccess = document.getElementById('csv-success');
+    const clientNameEl = document.getElementById('client-name');
+    const generateBtn = document.getElementById('generate-btn');
+    
+    // Form inputs
+    const inputs = {
+      shopName: document.getElementById('shopName'),
+      ownerName: document.getElementById('ownerName'),
+      email: document.getElementById('email'),
+      phone: document.getElementById('phone'),
+      city: document.getElementById('city'),
+      state: document.getElementById('state'),
+      keyword1: document.getElementById('keyword1'),
+      keyword2: document.getElementById('keyword2')
+    };
+    
+    // ============================================
+    // INITIALIZATION
+    // ============================================
+    async function init() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const reportId = urlParams.get('id');
+      const isAdmin = urlParams.get('admin') === 'true';
+      
+      if (reportId) {
+        // Load existing report
+        await loadReport(reportId);
+      } else if (isAdmin || !reportId) {
+        // Show admin mode
+        showAdmin();
+      }
+    }
+    
+    // ============================================
+    // SUPABASE FUNCTIONS
+    // ============================================
+    async function saveReport(data) {
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/battle_plans`, {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=representation'
+        },
+        body: JSON.stringify(data)
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to save report');
+      }
+      
+      const result = await response.json();
+      return result[0];
+    }
+    
+    async function loadReport(id) {
+      try {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/battle_plans?id=eq.${id}`, {
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${SUPABASE_KEY}`
+          }
+        });
+        
+        if (!response.ok) {
+          throw new Error('Failed to load report');
+        }
+        
+        const data = await response.json();
+        
+        if (data.length === 0) {
+          showError();
+          return;
+        }
+        
+        const report = data[0];
+        
+        // Update view count
+        await fetch(`${SUPABASE_URL}/rest/v1/battle_plans?id=eq.${id}`, {
+          method: 'PATCH',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${SUPABASE_KEY}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            view_count: (report.view_count || 0) + 1,
+            viewed_at: new Date().toISOString()
+          })
+        });
+        
+        // Render report
+        renderReportFromData(report);
+        
+      } catch (error) {
+        console.error('Error loading report:', error);
+        showError();
+      }
+    }
+    
+    // ============================================
+    // GHL WEBHOOK
+    // ============================================
+    async function sendToGHL(data, reportUrl) {
+      try {
+        await fetch(GHL_WEBHOOK_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            // Contact info
+            shop_name: data.shop_name,
+            owner_name: data.owner_name,
+            email: data.email,
+            phone: data.phone,
+            city: data.city,
+            state: data.state,
+            
+            // Battle plan data
+            bp_keyword_1: data.keyword_1,
+            bp_keyword_1_rank: data.keyword_1_rank,
+            bp_keyword_2: data.keyword_2,
+            bp_keyword_2_rank: data.keyword_2_rank,
+            bp_review_gap: data.review_gap,
+            bp_authority_client: data.authority_client,
+            bp_authority_gap: data.authority_gap,
+            bp_monthly_opportunity: data.monthly_opportunity,
+            bp_recommended_tier: data.recommended_tier,
+            bp_report_url: reportUrl,
+            bp_created_date: new Date().toISOString()
+          })
+        });
+      } catch (error) {
+        console.error('Error sending to GHL:', error);
+      }
+    }
+    
+    // ============================================
+    // CSV HANDLING
+    // ============================================
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+      dropzone.addEventListener(eventName, e => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+    });
+    
+    ['dragenter', 'dragover'].forEach(eventName => {
+      dropzone.addEventListener(eventName, () => dropzone.classList.add('dragover'));
+    });
+    
+    ['dragleave', 'drop'].forEach(eventName => {
+      dropzone.addEventListener(eventName, () => dropzone.classList.remove('dragover'));
+    });
+    
+    dropzone.addEventListener('click', () => csvFile.click());
+    
+    dropzone.addEventListener('drop', e => {
+      const file = e.dataTransfer.files[0];
+      if (file) handleFile(file);
+    });
+    
+    csvFile.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (file) handleFile(file);
+    });
+    
+    function handleFile(file) {
+      if (!file.name.endsWith('.csv')) {
+        alert('Please upload a CSV file');
+        return;
+      }
+      
+      const reader = new FileReader();
+      reader.onload = e => {
+        const data = parseCSV(e.target.result);
+        parsedData = processData(data);
+        
+        dropzone.classList.add('hidden');
+        csvSuccess.classList.remove('hidden');
+        clientNameEl.textContent = parsedData.clientName;
+        
+        checkReady();
+      };
+      reader.readAsText(file);
+    }
+    
+    function resetCSV() {
+      parsedData = null;
+      csvFile.value = '';
+      csvSuccess.classList.add('hidden');
+      dropzone.classList.remove('hidden');
+      checkReady();
+    }
+    
+    function parseCSV(text) {
+      const lines = text.trim().split('\n');
+      const headers = lines[0].split(',').map(h => h.replace(/"/g, '').trim());
+      
+      return lines.slice(1).map(line => {
+        const values = [];
+        let current = '';
+        let inQuotes = false;
+        
+        for (let char of line) {
+          if (char === '"') inQuotes = !inQuotes;
+          else if (char === ',' && !inQuotes) {
+            values.push(current.trim());
+            current = '';
+          } else current += char;
+        }
+        values.push(current.trim());
+        
+        const obj = {};
+        headers.forEach((header, i) => obj[header] = values[i] || '');
+        return obj;
+      });
+    }
+    
+    function processData(data) {
+      const keyword1 = inputs.keyword1.value.toLowerCase().trim();
+      const keyword2 = inputs.keyword2.value.toLowerCase().trim();
+      
+      const filterByKeyword = kw => data.filter(row => {
+        const term = (row['search term'] || '').toLowerCase();
+        return term.includes(kw) || kw.includes(term);
+      }).sort((a, b) => parseInt(a.rank) - parseInt(b.rank));
+      
+      const keyword1Data = filterByKeyword(keyword1);
+      const keyword2Data = filterByKeyword(keyword2);
+      
+      const businesses = {};
+      data.forEach(row => {
+        const name = row['business name'];
+        businesses[name] = (businesses[name] || 0) + 1;
+      });
+      const clientName = Object.keys(businesses).reduce((a, b) => 
+        businesses[a] > businesses[b] ? a : b
+      );
+      
+      return {
+        keyword1: {
+          term: inputs.keyword1.value,
+          clientData: keyword1Data.find(r => r['business name'] === clientName),
+          competitors: keyword1Data.filter(r => r['business name'] !== clientName).slice(0, 3)
+        },
+        keyword2: {
+          term: inputs.keyword2.value,
+          clientData: keyword2Data.find(r => r['business name'] === clientName),
+          competitors: keyword2Data.filter(r => r['business name'] !== clientName).slice(0, 3)
+        },
+        clientName
+      };
+    }
+    
+    // ============================================
+    // FORM VALIDATION
+    // ============================================
+    function checkReady() {
+      const ready = parsedData && 
+                    inputs.shopName.value.trim() && 
+                    inputs.city.value.trim() &&
+                    inputs.keyword1.value.trim() && 
+                    inputs.keyword2.value.trim();
+      generateBtn.disabled = !ready;
+    }
+    
+    Object.values(inputs).forEach(input => {
+      input.addEventListener('input', checkReady);
+    });
+    
+    // ============================================
+    // REPORT GENERATION
+    // ============================================
+    async function generateReport() {
+      generateBtn.textContent = 'Generating...';
+      generateBtn.disabled = true;
+      
+      // Analyze gaps
+      const gaps = analyzeGaps();
+      const strategies = generateStrategies(gaps);
+      
+      const clientAuth = parseInt(parsedData.keyword1.clientData?.['website authority']) || 0;
+      const compAuths = [
+        ...parsedData.keyword1.competitors.map(c => parseInt(c['website authority']) || 0),
+        ...parsedData.keyword2.competitors.map(c => parseInt(c['website authority']) || 0)
+      ];
+      const maxCompAuth = Math.max(...compAuths, 0);
+      
+      const kw1Rank = parseInt(parsedData.keyword1.clientData?.rank) || 10;
+      const kw2Rank = parseInt(parsedData.keyword2.clientData?.rank) || 10;
+      const avgRank = (kw1Rank + kw2Rank) / 2;
+      const projectedRevenue = Math.round((10 - avgRank) * 450 * 2.5);
+      
+      // Find review gap
+      const reviewGap = gaps.find(g => g.type === 'reviews')?.gap || 0;
+      
+      battlePlan = {
+        gaps,
+        strategies,
+        authority: { client: clientAuth, topCompetitor: maxCompAuth },
+        roi: { avgRank: Math.round(avgRank), projectedRevenue }
+      };
+      
+      // Prepare data for saving
+      const reportData = {
+        shop_name: inputs.shopName.value,
+        owner_name: inputs.ownerName.value,
+        email: inputs.email.value,
+        phone: inputs.phone.value,
+        city: inputs.city.value,
+        state: inputs.state.value,
+        keyword_1: inputs.keyword1.value,
+        keyword_1_rank: kw1Rank,
+        keyword_2: inputs.keyword2.value,
+        keyword_2_rank: kw2Rank,
+        review_gap: reviewGap,
+        authority_client: clientAuth,
+        authority_competitor: maxCompAuth,
+        authority_gap: maxCompAuth - clientAuth,
+        monthly_opportunity: projectedRevenue,
+        recommended_tier: 'Elite',
+        report_data: {
+          parsedData,
+          battlePlan
+        }
+      };
+      
+      try {
+        // Save to Supabase
+        const saved = await saveReport(reportData);
+        savedReportId = saved.id;
+        
+        const reportUrl = `${BASE_URL}?id=${savedReportId}`;
+        
+        // Send to GHL
+        await sendToGHL(reportData, reportUrl);
+        
+        // Show success modal
+        document.getElementById('report-url').textContent = reportUrl;
+        successModal.classList.remove('hidden');
+        
+      } catch (error) {
+        console.error('Error saving report:', error);
+        alert('Error saving report. Please try again.');
+      }
+      
+      generateBtn.textContent = 'Generate Battle Plan';
+      generateBtn.disabled = false;
+    }
+    
+    function analyzeGaps() {
+      const gaps = [];
+      
+      [parsedData.keyword1, parsedData.keyword2].forEach(kd => {
+        if (!kd.clientData) return;
+        
+        const clientReviews = parseInt(kd.clientData['review count']) || 0;
+        const maxReviews = Math.max(...kd.competitors.map(c => parseInt(c['review count']) || 0), 0);
+        
+        if (clientReviews < maxReviews && !gaps.find(g => g.type === 'reviews')) {
+          gaps.push({
+            type: 'reviews',
+            priority: 'HIGH',
+            current: clientReviews,
+            target: maxReviews,
+            gap: maxReviews - clientReviews
+          });
+        }
+        
+        const clientRank = parseInt(kd.clientData.rank) || 10;
+        if (clientRank > 3) {
+          gaps.push({
+            type: 'ranking',
+            priority: 'HIGH',
+            current: clientRank,
+            keyword: kd.term
+          });
+        }
+      });
+      
+      return gaps;
+    }
+    
+    function generateStrategies(gaps) {
+      const strategies = [];
+      
+      const clientAuth = parseInt(parsedData.keyword1.clientData?.['website authority']) || 0;
+      const compAuths = [
+        ...parsedData.keyword1.competitors.map(c => parseInt(c['website authority']) || 0),
+        ...parsedData.keyword2.competitors.map(c => parseInt(c['website authority']) || 0)
+      ];
+      const maxCompAuth = Math.max(...compAuths, 0);
+      
+      strategies.push({
+        priority: 'HIGH',
+        title: 'Build Website Authority with Strategic Content',
+        why: `Your website authority is ${clientAuth}. Top competitor is ${maxCompAuth}. This gap is typically caused by lack of comprehensive, locally-relevant content.`,
+        actions: [
+          'Create dedicated service pages (1,500+ words each)',
+          'Publish locally-focused blog content',
+          'Build location pages for nearby areas',
+          'Post consistently on Google Business Profile'
+        ],
+        tier: 'Elite',
+        tierFeature: '77+ pieces of strategic content over 12 months'
+      });
+      
+      gaps.forEach(gap => {
+        if (gap.type === 'reviews') {
+          strategies.push({
+            priority: 'HIGH',
+            title: `Close the ${gap.gap}+ Review Gap`,
+            why: `Competitors have ${gap.target} reviews. You have ${gap.current}.`,
+            actions: [
+              'Automated post-service review requests',
+              'QR code review cards at checkout',
+              'Respond to all reviews within 24 hours'
+            ],
+            tier: 'Growth',
+            tierFeature: 'Automated review system (10-15 new reviews/month)'
+          });
+        }
+        
+        if (gap.type === 'ranking') {
+          strategies.push({
+            priority: 'HIGH',
+            title: `Move from #${gap.current} to Top 3`,
+            why: '#1 gets 27.6% of clicks. Below #3, you\'re invisible.',
+            actions: [
+              'Create dedicated service page for this keyword',
+              'Optimize GBP categories and services',
+              'Get reviews mentioning this service'
+            ],
+            tier: 'Elite',
+            tierFeature: 'Full content engine with keyword-targeted pages'
+          });
+        }
+      });
+      
+      return strategies;
+    }
+    
+    // ============================================
+    // RENDERING
+    // ============================================
+    function renderReportFromData(report) {
+      // Extract data
+      const data = report.report_data;
+      parsedData = data.parsedData;
+      battlePlan = data.battlePlan;
+      
+      // Fill in header
+      document.getElementById('report-shop-name').textContent = report.shop_name;
+      document.getElementById('report-location').textContent = `${report.city}, ${report.state}`;
+      
+      // Keywords
+      document.getElementById('kw1-term').textContent = `"${report.keyword_1}"`;
+      document.getElementById('kw2-term').textContent = `"${report.keyword_2}"`;
+      
+      const kw1RankEl = document.getElementById('kw1-rank');
+      kw1RankEl.textContent = `Rank #${report.keyword_1_rank}`;
+      kw1RankEl.className = `rank-badge ${report.keyword_1_rank <= 3 ? 'rank-good' : 'rank-bad'}`;
+      
+      const kw2RankEl = document.getElementById('kw2-rank');
+      kw2RankEl.textContent = `Rank #${report.keyword_2_rank}`;
+      kw2RankEl.className = `rank-badge ${report.keyword_2_rank <= 3 ? 'rank-good' : 'rank-bad'}`;
+      
+      // Tables
+      document.getElementById('table1-container').innerHTML = renderTable(parsedData.keyword1, 'Keyword 1');
+      document.getElementById('table2-container').innerHTML = renderTable(parsedData.keyword2, 'Keyword 2');
+      
+      // Authority
+      document.getElementById('client-authority').textContent = report.authority_client;
+      document.getElementById('comp-authority').textContent = report.authority_competitor;
+      document.getElementById('authority-gap').textContent = report.authority_gap;
+      document.getElementById('current-authority').textContent = report.authority_client;
+      
+      // Strategies
+      document.getElementById('strategies-container').innerHTML = battlePlan.strategies.map(s => `
+        <div class="strategy-card">
+          <div class="strategy-content">
+            <span class="priority-badge priority-${s.priority.toLowerCase()}">${s.priority}</span>
+            <h3 class="strategy-title">${s.title}</h3>
+            <p class="strategy-why">${s.why}</p>
+            <ul class="strategy-actions">
+              ${s.actions.map(a => `<li>${a}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="strategy-footer">
+            <span class="strategy-feature">${s.tierFeature}</span>
+            <span class="tier-badge tier-${s.tier.toLowerCase()}">${s.tier}</span>
+          </div>
+        </div>
+      `).join('');
+      
+      // ROI
+      const roi = Math.round(report.monthly_opportunity / 747);
+      document.getElementById('roi-multiplier').textContent = `${roi}X`;
+      
+      // Show report
+      loadingScreen.classList.add('hidden');
+      reportMode.classList.remove('hidden');
+    }
+    
+    function renderTable(keywordData, label) {
+      if (!keywordData?.clientData) {
+        return `<div style="padding: 16px; text-align: center; color: var(--text-muted);">No data for "${keywordData?.term || 'keyword'}"</div>`;
+      }
+      
+      const { clientData, competitors } = keywordData;
+      const clientRank = clientData.rank || '?';
+      
+      const metrics = [
+        { label: 'Reviews', key: 'review count' },
+        { label: 'Rating', key: 'star rating', format: v => `${v}★` },
+        { label: 'Citations', key: 'citations' },
+        { label: 'Website Authority', key: 'website authority', highlight: true },
+        { label: 'Photos', key: 'photos' }
+      ];
+      
+      const getStatus = (client, max) => {
+        const c = parseFloat(client) || 0;
+        const m = parseFloat(max) || 0;
+        if (c >= m) return { icon: '✓', color: 'var(--green)' };
+        if (c >= m * 0.8) return { icon: '!', color: 'var(--amber)' };
+        return { icon: '✗', color: 'var(--red)' };
+      };
+      
+      const rows = metrics.map(m => {
+        const clientVal = clientData[m.key] || '0';
+        const maxComp = Math.max(...competitors.map(c => parseFloat(c[m.key]) || 0), 0);
+        const status = getStatus(clientVal, maxComp);
+        const displayVal = m.format ? m.format(clientVal) : clientVal;
+        
+        return `
+          <tr class="${m.highlight ? 'highlight-row' : ''}">
+            <td>${m.label}</td>
+            <td class="you-column">
+              <span style="font-weight: 600;">${displayVal}</span>
+              <span class="status-icon" style="color: ${status.color};">${status.icon}</span>
+            </td>
+            ${competitors.map(c => `
+              <td style="font-size: 13px; color: var(--text-muted);">
+                ${m.format ? m.format(c[m.key] || '0') : (c[m.key] || '0')}
+              </td>
+            `).join('')}
+          </tr>
+        `;
+      }).join('');
+      
+      return `
+        <div class="table-header">
+          <span class="table-label">${label}</span>
+          <h3 class="table-keyword">"${keywordData.term}"</h3>
+        </div>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th class="you-column">
+                <div class="you-header">YOU</div>
+                <div class="you-rank" style="color: ${parseInt(clientRank) <= 3 ? 'var(--green)' : 'var(--red)'};">
+                  Rank #${clientRank}
+                </div>
+              </th>
+              ${competitors.map(c => `
+                <th>
+                  <div style="font-size: 11px; color: var(--text-muted);">#${c.rank}</div>
+                  <div class="comp-name">${c['business name']}</div>
+                </th>
+              `).join('')}
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+    
+    // ============================================
+    // UI HELPERS
+    // ============================================
+    function showAdmin() {
+      loadingScreen.classList.add('hidden');
+      errorScreen.classList.add('hidden');
+      reportMode.classList.add('hidden');
+      adminMode.classList.remove('hidden');
+    }
+    
+    function showError() {
+      loadingScreen.classList.add('hidden');
+      adminMode.classList.add('hidden');
+      reportMode.classList.add('hidden');
+      errorScreen.classList.remove('hidden');
+    }
+    
+    function closeModal() {
+      successModal.classList.add('hidden');
+      // Reset form
+      Object.values(inputs).forEach(i => i.value = '');
+      resetCSV();
+    }
+    
+    function viewReport() {
+      window.location.href = `${BASE_URL}?id=${savedReportId}`;
+    }
+    
+    function copyUrl() {
+      const url = document.getElementById('report-url').textContent;
+      navigator.clipboard.writeText(url).then(() => {
+        const btn = document.querySelector('.copy-btn');
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = 'Copy', 2000);
+      });
+    }
+    
+    // ============================================
+    // INITIALIZE
+    // ============================================
+    init();
+  </script>
+</body>
+</html>
